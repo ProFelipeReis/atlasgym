@@ -35,15 +35,6 @@ body{
   font-size:1.35rem;font-weight:800;font-style:italic;letter-spacing:-.02em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.btn-ficha{
-  display:inline-flex;align-items:center;gap:8px;flex:none;
-  color:var(--ink);text-decoration:none;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
-  padding:9px 14px;border:1.5px solid var(--accent);border-radius:999px;
-  background:color-mix(in srgb,var(--accent) 8%,transparent);
-}
-.btn-ficha svg{width:20px;height:20px;fill:var(--accent)}
-.btn-ficha:active{background:color-mix(in srgb,var(--accent) 22%,transparent)}
-.btn-ficha:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 /* Título */
 h1{font-size:1.85rem;line-height:1.15;font-weight:800;letter-spacing:-.025em}
@@ -82,6 +73,16 @@ h1{font-size:1.85rem;line-height:1.15;font-weight:800;letter-spacing:-.025em}
 .video{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 
+/* Escolha do treino (link do totem com vários módulos) */
+.voltar{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;margin-bottom:16px}
+.voltar:active{border-color:var(--accent)}
+.mod{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px}
+.mod:active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.mod:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mod .num{width:54px;height:54px;border-radius:12px;font-size:1.5rem}
+.mod .tt{flex:1}
+.mod .tt h2{font-size:1.15rem}
+.mod .chev{flex:none;width:22px;height:22px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .msg{margin:18vh auto 0;text-align:center;color:var(--muted);padding:0 16px}
 .msg strong{display:block;color:var(--ink);font-size:1.15rem;margin-bottom:6px}
 .hide{display:none!important}
@@ -91,14 +92,11 @@ h1{font-size:1.85rem;line-height:1.15;font-weight:800;letter-spacing:-.025em}
 <div class="wrap">
   <header class="top">
     <div class="brand" id="brand"></div>
-    <a class="btn-ficha hide" id="btnFicha" href="#">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h2v6H3zM6 6h2.5v12H6zM15.5 6H18v12h-2.5zM19 9h2v6h-2zM8.5 11h7v2h-7z"/></svg>
-      Sua ficha
-    </a>
   </header>
 
-  <h1>Execução dos exercícios</h1>
-  <p class="sub">Assista às demonstrações antes de começar.</p>
+  <a class="voltar hide" id="voltar" href="#">‹ Todos os treinos</a>
+  <h1 id="titulo">Execução dos exercícios</h1>
+  <p class="sub" id="sub">Assista às demonstrações antes de começar.</p>
 
   <div class="count hide" id="count">
     <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></div>
@@ -112,14 +110,11 @@ h1{font-size:1.85rem;line-height:1.15;font-weight:800;letter-spacing:-.025em}
 /* ============================================================
    CONFIGURAÇÃO DA ACADEMIA
    O app deve preencher estes valores ao gerar/servir a página.
-   Também podem ser passados na URL (têm prioridade):
-     ?a=Nome&c=b6f23a&l=https://.../logo.png&f=https://.../ficha
    ============================================================ */
 var CONFIG = {
-  nome:  "Forma Treino",   /* nome da academia (aparece se não houver logo) */
-  logo:  "",               /* URL ou caminho da logo (PNG/SVG/WebP, de preferência fundo transparente) */
-  cor:   "#b6f23a",        /* cor da marca */
-  ficha: ""                /* link do botão "Sua ficha" (vazio = botão oculto) */
+  "nome": "ALTERNATIVA ACADEMIA",
+  "logo": "https://profelipereis.github.io/alternativavideos/logo.png",
+  "cor": "#2f7bff"
 };
 
 /* Catálogo: ID do YouTube -> nome padrão do exercício (usado quando o link não traz nomes). */
@@ -129,10 +124,9 @@ var CATALOGO = {"72UUJVBuT7o":"Supino Reto","FwOpfxDqvqE":"Supino Reto no Smith"
   var q = new URLSearchParams(location.search);
 
   /* ---------- Configuração (URL sobrescreve CONFIG) ---------- */
-  var nomeAcad = (q.get('a') || CONFIG.nome || '').trim();
-  var logo     = (q.get('l') || CONFIG.logo || '').trim();
-  var ficha    = (q.get('f') || CONFIG.ficha || '').trim();
-  var cor      = (q.get('c') || CONFIG.cor || '').trim();
+  var nomeAcad = (CONFIG.nome || '').trim();
+  var logo     = (CONFIG.logo || '').trim();
+  var cor      = (CONFIG.cor || '').trim();
   if (/^[0-9a-f]{3}$|^[0-9a-f]{6}$/i.test(cor)) cor = '#' + cor;
   if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(cor)) cor = '#b6f23a';
 
@@ -167,76 +161,87 @@ var CATALOGO = {"72UUJVBuT7o":"Supino Reto","FwOpfxDqvqE":"Supino Reto no Smith"
   }
   if (nomeAcad) document.title = 'Execução dos exercícios · ' + nomeAcad;
 
-  /* ---------- Botão "Sua ficha" ---------- */
-  if (/^https?:\/\//i.test(ficha)) {
-    var bt = document.getElementById('btnFicha');
-    bt.href = ficha;
-    bt.classList.remove('hide');
-  }
 
-  /* ---------- Exercícios ---------- */
-  var lista  = document.getElementById('lista');
-  var ids    = (q.get('v') || '').split(',');
-  var nomes  = (q.get('n') || '').split('|');
-  var grupos = (q.get('g') || '').split('|');   /* opcional: grupo muscular */
-  var series = (q.get('s') || '').split('|');   /* opcional: nº de séries */
-  var ok = 0;
+  /* ---------- Dados do link ----------
+     ?v=ID1,ID2...            ficha impressa: lista direta de vídeos do módulo
+     ?m=A:ID1,ID2.B:ID3...    QR do totem: todos os módulos, o aluno escolhe um */
+  var lista   = document.getElementById('lista');
+  var elTitulo = document.getElementById('titulo'), elSub = document.getElementById('sub');
+  var elVoltar = document.getElementById('voltar'), elCount = document.getElementById('count'), elTxt = document.getElementById('countTxt');
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var validos = function (arr) { return arr.map(function (s) { return s.trim(); }).filter(function (s) { return /^[\w-]{11}$/.test(s); }); };
+  var nomes = (q.get('n') || '').split('|');
 
-  ids.forEach(function (id, i) {
-    id = id.trim();
-    if (!/^[\w-]{11}$/.test(id)) return;
-    ok++;
-    var nome = (nomes[i] || '').trim() || CATALOGO[id] || 'Exercício';
-    var grupo = (grupos[i] || '').trim();
-    var serie = (series[i] || '').trim();
-
-    var card = document.createElement('section');
-    card.className = 'ex';
-
-    var head = document.createElement('div');
-    head.className = 'head';
-
-    var num = document.createElement('div');
-    num.className = 'num';
-    num.textContent = (ok < 10 ? '0' : '') + ok;
-
-    var tt = document.createElement('div');
-    tt.className = 'tt';
-    var h = document.createElement('h2');
-    h.textContent = nome;
-    tt.appendChild(h);
-
-    var meta = [];
-    if (grupo) meta.push(grupo);
-    if (/^\d+$/.test(serie)) meta.push(serie + (serie === '1' ? ' série' : ' séries'));
-    if (meta.length) {
-      var p = document.createElement('p');
-      p.textContent = meta.join(' • ');
-      tt.appendChild(p);
-    }
-
-    head.appendChild(num);
-    head.appendChild(tt);
-
-    var box = document.createElement('div');
-    box.className = 'video';
-    var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1';
-    f.title = nome;
-    f.loading = 'lazy';
-    f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
-    f.allowFullscreen = true;
-    f.referrerPolicy = 'strict-origin-when-cross-origin';
-    box.appendChild(f);
-
-    card.appendChild(head);
-    card.appendChild(box);
-    lista.appendChild(card);
+  var ficha = validos((q.get('v') || '').split(','));
+  var modulos = [];
+  (q.get('m') || '').split('.').forEach(function (p) {
+    var k = p.indexOf(':'); if (k < 1) return;
+    var letra = p.slice(0, k).trim().toUpperCase();
+    var ids = validos(p.slice(k + 1).split(','));
+    if (/^[A-Z0-9]{1,3}$/.test(letra) && ids.length) modulos.push({letra: letra, ids: ids});
   });
 
-  if (ok) {
-    document.getElementById('countTxt').textContent = (ok < 10 ? '0' : '') + ok + (ok === 1 ? ' exercício' : ' exercícios');
-    document.getElementById('count').classList.remove('hide');
+  function limpa() { lista.innerHTML = ''; window.scrollTo(0, 0); }
+  function contador(txt) { elTxt.textContent = txt; elCount.classList.remove('hide'); }
+
+  function telaVideos(ids) {
+    limpa();
+    ids.forEach(function (id, i) {
+      var nome = (nomes[i] || '').trim() || CATALOGO[id] || 'Exercício';
+      var card = document.createElement('section'); card.className = 'ex';
+      var head = document.createElement('div'); head.className = 'head';
+      var num = document.createElement('div'); num.className = 'num'; num.textContent = pad(i + 1);
+      var tt = document.createElement('div'); tt.className = 'tt';
+      var h = document.createElement('h2'); h.textContent = nome; tt.appendChild(h);
+      head.appendChild(num); head.appendChild(tt);
+      var box = document.createElement('div'); box.className = 'video';
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1';
+      f.title = nome; f.loading = 'lazy';
+      f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      box.appendChild(f);
+      card.appendChild(head); card.appendChild(box); lista.appendChild(card);
+    });
+    contador(pad(ids.length) + (ids.length === 1 ? ' exercício' : ' exercícios'));
+  }
+
+  function telaModulos() {
+    limpa();
+    elTitulo.textContent = 'Escolha o seu treino';
+    elSub.textContent = 'Toque no treino para ver as demonstrações.';
+    elVoltar.classList.add('hide');
+    modulos.forEach(function (m) {
+      var a = document.createElement('a'); a.className = 'mod'; a.href = '#' + m.letra;
+      a.innerHTML = '<div class="num"></div><div class="tt"><h2></h2><p></p></div>' +
+        '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+      a.querySelector('.num').textContent = m.letra;
+      a.querySelector('h2').textContent = 'Treino ' + m.letra;
+      a.querySelector('p').textContent = m.ids.length + (m.ids.length === 1 ? ' exercício' : ' exercícios');
+      lista.appendChild(a);
+    });
+    contador(pad(modulos.length) + (modulos.length === 1 ? ' treino' : ' treinos'));
+  }
+
+  function telaModulo(m, comVoltar) {
+    elTitulo.textContent = 'Treino ' + m.letra;
+    elSub.textContent = 'Assista às demonstrações antes de começar.';
+    elVoltar.classList.toggle('hide', !comVoltar);
+    telaVideos(m.ids);
+  }
+
+  function rota() {
+    var letra = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+    var m = modulos.filter(function (x) { return x.letra === letra; })[0];
+    if (modulos.length === 1) return telaModulo(modulos[0], false);
+    m ? telaModulo(m, true) : telaModulos();
+  }
+
+  if (modulos.length) {
+    window.addEventListener('hashchange', rota);
+    rota();
+  } else if (ficha.length) {
+    telaVideos(ficha);
   } else {
     lista.innerHTML = '<div class="msg"><strong>Nenhum vídeo encontrado</strong>Escaneie o QR Code da ficha novamente.</div>';
   }
