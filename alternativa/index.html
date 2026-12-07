@@ -29,10 +29,10 @@ body{
 
 /* Cabeçalho */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
-.brand{display:flex;align-items:center;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand img{display:block;max-height:44px;max-width:180px;width:auto;height:auto;object-fit:contain}
 .brand .nome{
-  font-size:1.35rem;font-weight:800;font-style:italic;letter-spacing:-.02em;
+  font-size:1.2rem;font-weight:800;font-style:italic;letter-spacing:-.02em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 
@@ -143,9 +143,8 @@ var CATALOGO = {"72UUJVBuT7o":"Supino Reto","FwOpfxDqvqE":"Supino Reto no Smith"
 
   /* ---------- Marca ---------- */
   var brand = document.getElementById('brand');
-  function mostrarNome() {
-    brand.innerHTML = '';
-    if (!nomeAcad) return;
+  /* Nome na frente (esquerda) e logo logo depois */
+  if (nomeAcad) {
     var s = document.createElement('span');
     s.className = 'nome';
     s.textContent = nomeAcad;
@@ -154,11 +153,9 @@ var CATALOGO = {"72UUJVBuT7o":"Supino Reto","FwOpfxDqvqE":"Supino Reto no Smith"
   if (/^(https?:\/\/|[\w][\w.\/-]*$)/i.test(logo) && logo.indexOf('..') < 0) {
     var img = new Image();
     img.alt = nomeAcad || 'Logo';
-    img.onerror = mostrarNome;
-    try { img.src = new URL(logo, location.href).href; } catch (e) { mostrarNome(); }
+    img.onerror = function () { img.remove(); };  /* logo quebrada some, o nome continua */
+    try { img.src = new URL(logo, location.href).href; } catch (e) {}
     brand.appendChild(img);
-  } else {
-    mostrarNome();
   }
   if (nomeAcad) document.title = 'Execução dos exercícios · ' + nomeAcad;
 
