@@ -109,12 +109,13 @@ h1{font-size:1.85rem;line-height:1.15;font-weight:800;letter-spacing:-.025em}
 <script>
 /* ============================================================
    CONFIGURAÇÃO DA ACADEMIA
-   O app deve preencher estes valores ao gerar/servir a página.
+   Valores de reserva. Nome, cor e logo vêm no link do QR (a, c, l), configurados no gerenciamento do totem:
+   a mesma página serve para qualquer academia, sem editar nada aqui.
    ============================================================ */
 var CONFIG = {
-  "nome": "ALTERNATIVA ACADEMIA",
-  "logo": "https://profelipereis.github.io/alternativavideos/logo.png",
-  "cor": "#2f7bff"
+  nome: "",         /* usado só se o link do QR não trouxer o nome */
+  logo: "",
+  cor:  "#b6f23a"
 };
 
 /* Catálogo: ID do YouTube -> nome padrão do exercício (usado quando o link não traz nomes). */
@@ -124,9 +125,9 @@ var CATALOGO = {"72UUJVBuT7o":"Supino Reto","FwOpfxDqvqE":"Supino Reto no Smith"
   var q = new URLSearchParams(location.search);
 
   /* ---------- Configuração (URL sobrescreve CONFIG) ---------- */
-  var nomeAcad = (CONFIG.nome || '').trim();
-  var logo     = (CONFIG.logo || '').trim();
-  var cor      = (CONFIG.cor || '').trim();
+  var nomeAcad = (q.get('a') || CONFIG.nome || '').trim().slice(0, 60);
+  var logo     = (q.get('l') || CONFIG.logo || '').trim();
+  var cor      = (q.get('c') || CONFIG.cor || '').trim();
   if (/^[0-9a-f]{3}$|^[0-9a-f]{6}$/i.test(cor)) cor = '#' + cor;
   if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(cor)) cor = '#b6f23a';
 
@@ -150,11 +151,11 @@ var CATALOGO = {"72UUJVBuT7o":"Supino Reto","FwOpfxDqvqE":"Supino Reto no Smith"
     s.textContent = nomeAcad;
     brand.appendChild(s);
   }
-  if (logo && /^(https?:|data:image\/|\/|\.\/|\.\.\/|[\w-]+\.\w+$)/i.test(logo)) {
+  if (/^(https?:\/\/|[\w][\w.\/-]*$)/i.test(logo) && logo.indexOf('..') < 0) {
     var img = new Image();
     img.alt = nomeAcad || 'Logo';
     img.onerror = mostrarNome;
-    img.src = logo;
+    try { img.src = new URL(logo, location.href).href; } catch (e) { mostrarNome(); }
     brand.appendChild(img);
   } else {
     mostrarNome();
