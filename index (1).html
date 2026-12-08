@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0c0e">
+<meta name="robots" content="noindex">
+<title>Execução dos exercícios</title>
+<style>
+:root{
+  --accent:#b6f23a;          /* cor da marca (sobrescrita via CONFIG) */
+  --on-accent:#0b0c0e;       /* texto sobre a cor da marca (calculado) */
+  --bg:#0b0c0e; --card:#16181c; --card2:#1c1f24;
+  --ink:#f4f5f7; --muted:#9aa0ab; --line:#2a2d34;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{
+  background:
+    radial-gradient(120% 60% at 50% -10%, color-mix(in srgb,var(--accent) 7%,transparent), transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  min-height:100vh;
+  padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+}
+.wrap{max-width:640px;margin:0 auto}
+
+/* Cabeçalho */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{display:block;max-height:44px;max-width:180px;width:auto;height:auto;object-fit:contain}
+.brand .nome{
+  font-size:1.2rem;font-weight:800;font-style:italic;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Título */
+h1{font-size:1.85rem;line-height:1.15;font-weight:800;letter-spacing:-.025em}
+.sub{color:var(--muted);margin-top:8px;font-size:.98rem}
+
+/* Contador */
+.count{display:flex;align-items:center;gap:12px;margin:22px 0 16px}
+.count .ico{
+  width:34px;height:34px;border-radius:50%;background:var(--accent);flex:none;
+  display:grid;place-items:center;
+}
+.count .ico svg{width:14px;height:14px;fill:var(--on-accent);margin-left:2px}
+.count span{font-size:.8rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.count i{flex:1;height:1px;background:var(--line)}
+
+/* Cards */
+#lista{display:grid;gap:14px}
+.ex{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:18px;
+  padding:14px 14px 14px 14px;
+}
+.ex:first-child::before{
+  content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;
+  background:var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 60%,transparent);
+}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.num{
+  flex:none;width:40px;height:40px;border-radius:10px;background:var(--accent);color:var(--on-accent);
+  display:grid;place-items:center;font-size:1.05rem;font-weight:800;
+}
+.tt{min-width:0}
+.tt h2{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.tt p{margin-top:3px;font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.video{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* Escolha do treino (link do totem com vários módulos) */
+.voltar{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;margin-bottom:16px}
+.voltar:active{border-color:var(--accent)}
+.mod{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px}
+.mod:active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.mod:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mod .num{width:54px;height:54px;border-radius:12px;font-size:1.5rem}
+.mod .tt{flex:1}
+.mod .tt h2{font-size:1.15rem}
+.mod .chev{flex:none;width:22px;height:22px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.msg{margin:18vh auto 0;text-align:center;color:var(--muted);padding:0 16px}
+.msg strong{display:block;color:var(--ink);font-size:1.15rem;margin-bottom:6px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand" id="brand"></div>
+  </header>
+
+  <a class="voltar hide" id="voltar" href="#">‹ Todos os treinos</a>
+  <h1 id="titulo">Execução dos exercícios</h1>
+  <p class="sub" id="sub">Assista às demonstrações antes de começar.</p>
+
+  <div class="count hide" id="count">
+    <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></div>
+    <span id="countTxt"></span><i></i>
+  </div>
+
+  <main id="lista"></main>
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURAÇÃO DA ACADEMIA
+   Valores de reserva. Nome, cor e logo vêm no link do QR (a, c, l), configurados no gerenciamento do totem:
+   a mesma página serve para qualquer academia, sem editar nada aqui.
+   ============================================================ */
+var CONFIG = {
+  nome: "",         /* usado só se o link do QR não trouxer o nome */
+  logo: "",
+  cor:  "#b6f23a"
+};
+
+/* Catálogo: ID do YouTube -> nome padrão do exercício (usado quando o link não traz nomes). */
+var CATALOGO = {"72UUJVBuT7o":"Supino Reto","FwOpfxDqvqE":"Supino Reto no Smith","V74Ls-mDYyE":"Supino Reto com Halter","0KWsZPMoZQs":"Supino Inclinado","sL8kVUI5oxU":"Supino Inclinado no Smith","JOVGGEwfhIk":"Supino Inclinado com Halter","BEx_YCR1Hhs":"Supino Declinado","TRsrOnLu30E":"Supino Declinado com Halter","DKX5i7A_y_A":"Supino Articulado","VtoX4CHhszg":"Supino na Polia","gYh3r3x4tis":"Crucifixo Reto","5myBHdzU_E0":"Crucifixo Inclinado","lJHwF5_qd2U":"Crossover Superior","2mKYuMGDUYM":"Crossover Medial","CTgac4QY9DQ":"Crossover Inferior","lSV3-8mlUnc":"Voador Peitoral","rmNKuZ_LlGc":"Flexão de Braço","pg-xDHdn_nU":"Pullover com Barra","SmrBx_wA_40":"Pullover com Halter","Dey4opMDq8g":"Tríceps Testa com Barra","KDbl_-rHmbw":"Tríceps Testa com Halter","DomiE2asOv8":"Tríceps Testa na Polia com Barra","7Ubzh8qmYIc":"Tríceps Testa na Polia com Corda","68KIR4_k1TA":"Tríceps Testa Unilateral na Polia","U88oGUP-QIw":"Tríceps Corda","xkmY5D5orJ8":"Tríceps Pulley","gHdb4a1lsSA":"Tríceps Pulley Barra V","V8nX8nsjpws":"Tríceps Banco","XYjcAZFNPnc":"Tríceps Francês na Polia","qLnV4qPXeSw":"Tríceps Francês com Halter","2CON6BzMT84":"Tríceps Coice na Polia","IbDymv4eTFw":"Tríceps Coice com Halter","S2QL00FVBz4":"Tríceps Paralela","2CSkCiB_NHg":"Tríceps Máquina Paralela","qrzkrTLQRUE":"Tríceps Pegada Unilateral","N01XPgv9JcE":"Tríceps Pegada Unilateral Inverso","_ZKBsc7uJY0":"Tríceps Inverso na Polia","kF5HN1aky2E":"Puxada na Frente Pronada","ocX3Ett6LWg":"Puxada na Frente Supinada","UDtThMDqshM":"Puxada na Frente Barra Romana","4zJ2GFRz_Ig":"Puxada na Frente com Triângulo","30zgaYKWP2s":"Barra Fixa","PoFFS_UMf8c":"Remada Curvada Pronada","TD00shuX6hA":"Remada Curvada Supinada","Bb3SMb-ki-4":"Remada Curvada Serrote","n_at3YBkFoI":"Remada Serrote na Polia","hYuhnv9B-Gk":"Remada Baixa Aberta","6uSkfRxfrmM":"Remada Baixa Supinada","dXdQWGYI_Lo":"Remada Baixa com Triângulo","R1lvbDeZv1E":"Remada Baixa Máquina Neutra","tuFHB3yIwS0":"Remada Baixa Máquina Pronada","WbHTHcfRLeE":"Remada Baixa Máquina Supinada","WE0so-WCMrY":"Remada Cavalinho","PtruvATHY5Q":"Pulldown Aberto","kBJaJI7tg1s":"Pulldown Hammer Pronada","apDhA48NlpY":"Levantamento Terra","1N43ZJT7yiM":"Rosca Direta Barra W","TtIJUCHLSVM":"Rosca Direta Barra Reta","KIlwB0fJh6k":"Rosca Banco 45° Alternada","8_cMKLgDgpo":"Rosca Alternada","jadLjlrgugY":"Rosca Martelo","ITRfzXEcBz0":"Rosca Martelo Alternada","DtwsKDsuRGk":"Rosca Concentrada","LIcKp31AvQY":"Rosca Banco Scott","0FPOPvuXDp8":"Rosca Banco Scott com Halter","v9AekFhVB4E":"Rosca Banco Scott com Barra","wgY_YV6fGeU":"Rosca na Polia com Corda","e-wrb3jz_LA":"Rosca na Polia com Barra Reta","gkbpR6JoXlM":"Rosca Unilateral na Polia","SXtGXEp-dVA":"Rosca Inversa na Barra","haORNZZq0vs":"Rosca Inversa na Polia","ZbNxceb1VqU":"Elevação Frontal","uoxivRqpzoA":"Elevação Frontal com Barra","gdLsIcKcNtE":"Elevação Frontal com Anilha","gZmmCMD8f68":"Elevação Frontal na Polia","Y8EgXrLByFA":"Elevação Frontal Alternada","p6igMADVwd4":"Elevação Frontal Inversa com Barra","TUgm9SNRjUo":"Desenvolvimento Máquina","0-UNSkfq-Vw":"Desenvolvimento com Halter","jpQhfOXoqXg":"Desenvolvimento com Barra","yDEmuUfkT1A":"Remada Alta na Polia","5KdpqOkaHto":"Remada Alta na Barra W","166waxYDZhg":"Arnold Press","NJbQthqtYjA":"Elevação Lateral","4tmlCK76bP8":"Elevação Lateral no Banco 45°","xNM9hqpQl34":"Elevação Lateral na Polia","iBNp5-oTRYo":"Crucifixo Invertido na Polia","5P0DUzvhITA":"Crucifixo Invertido","0Po47vvj9g4":"Face Pull","ZZTf3KsL9WE":"Voador Inverso","ga68Df24nOw":"Encolhimento de Ombros no Smith","aVjapCzICRI":"Encolhimento de Ombros com Halter","vAiDKER9I5I":"Encolhimento de Ombros com Barra","fYvifUC5Nac":"Agachamento Livre","3jdJwJY3FXA":"Agachamento Sumo","qK20YwHpwyI":"Agachamento no Smith","JHqLUVUt2ZM":"Leg Press 90° no Smith","NcmQ-wVlQdc":"Leg Press 45°","pVxzkjC11Js":"Leg Press 45° Unilateral","JxwOJQ9KG8E":"Leg Press Horizontal","87y6SF8WsGw":"Leg Press Horizontal Unilateral","A1Cah1KDAlo":"Cadeira Extensora","xM506kR6qIc":"Avanço com Barra","vjxuL0I0UZs":"Afundo com Halter","UcZ8keJOLTk":"Afundo com Caneleira","b79c_7baRIk":"Afundo com Barra","qoB-mdm4hYU":"Afundo no Smith","EALAfKY7h3I":"Afundo com Salto","5Ix3fjf4w9o":"Agachamento Hack","In8oM_i5AhY":"Agachamento Búlgaro","XAewOU3HNaw":"Step-up","wNi5Ztdnfgw":"Levantamento Terra Sumô","KAdhX6otnng":"Mesa Flexora","Ymb82A_eMO4":"Mesa Flexora Unilateral","W5T_LubhXHU":"Cadeira Flexora","jQszh3iuu3g":"Cadeira Flexora Unilateral","mmW5_F7i9sY":"Stiff","bFmE7Z9mSQs":"Stiff no Smith","5MBULzHe4hI":"Good Morning","fWFmbyZUf9Y":"Cadeira Abdutora","VGqR1S0nwmU":"Abdução de Quadril na Polia","zaGi82UOVIc":"Abdução de Quadril com Caneleira","E5sAEa7CLKM":"Agachamento Taça","SY1eYXrCPzg":"Elevação Pélvica","deK86DRClM4":"Elevação Pélvica na Bola","8wN0YCs_rUc":"Coice na Polia","I0M2yvMqAqI":"Glúteo 4 Apoios no Smith","8rqYQCNqb8E":"Glúteo 4 Apoios com Caneleira","phJW24tjOjg":"Glúteo 4 Apoios Perna Estendida","Wj9LPESz5dw":"Flexão de Quadril com Caneleira","gRrJV6LO7Dk":"Cadeira Adutora","LPhvX2T7IF0":"Adução de Quadril na Polia","9wRg96gSk3M":"Adução de Quadril com Caneleira","QNWzxdQSD8g":"Elevação em Pé","BsA2ERb35FQ":"Panturrilha no Leg Press","xUoJNbNvWPo":"Panturrilha Unilateral","J2FSl4fU2qY":"Abdominal Supra","jpy2EjYm35U":"Abdominal Remador","C68dbYflq2w":"Abdominal na Polia","SoX3_liHpZE":"Abdominal Infra","jRuHF2ylJng":"Abdominal Oblíquo","czfaGYer30o":"Abdominal Oblíquo na Polia","bgY0m1KJdE4":"Prancha","2U1t-R3QcnY":"Abdominal Infra na Paralela","mnj9NLbS1nE":"Abdominal Bicicleta","nCgA_yKLjZw":"Hiperextensão Lombar","jsZtqbqgA88":"Alongamento Abdominal no Solo","7aCSZ_Z_D5I":"Alongamento Abdominal Deitado","XxpvembsGqw":"Alongamento Abdutor Deitado","9rl4p1DnFWc":"Alongamento Abdutor Sentado","tObDSHevsAE":"Alongamento Adutores Ajoelhado","8xnhUqiILcE":"Alongamento Adutores Borboleta","Je5HbFt0hPQ":"Alongamento Adutores Unilateral","yoWn78-muA0":"Alongamento Antebraços","comObBAaUjc":"Alongamento Coluna – O Gato","scAvT59UL10":"Alongamento Coluna na Bola","TQSe7wUJAeE":"Alongamento de Abdutor","aKLkH51cGJY":"Alongamento Dorsal","RHZQXkJ3wHs":"Alongamento Dorsal 45 Graus no Espaldar","cJB3NT_U2NI":"Alongamento Dorsal Deitado","ei2pxqIYjfQ":"Alongamento Dorsal no Espaldar","dDqjfcd6CmE":"Alongamento Extensores de Quadril em Pé","bIw1R5-CpR4":"Alongamento Glúteo e Fáscia Lata com Toalha","XbpylNVVLrw":"Alongamento Glúteos e Lombares Deitado","CeeXQtmjNjw":"Alongamento Glúteos e Lombares Sentado","_clTC02zB3A":"Alongamento Glúteos e Posteriores","LPx3yUhDHQY":"Alongamento Ombros","kc2glDjeNfQ":"Alongamento Panturrilhas na Parede","L4wk64DQYgE":"Alongamento Panturrilhas no Step","3vHVcOpvgac":"Alongamento Peitoral e Bíceps","pt4bJubIPPU":"Alongamento Peitoral Mão Atrás da Cabeça","j1YfFcbeNT4":"Alongamento Peitoral Unilateral","JgqIoZ5EFC0":"Alongamento Posterior de Ombros","_u70iRKaL98":"Alongamento Posteriores com Membros Abduzidos","KLRh02x1br8":"Alongamento Posteriores com Toalha","2s6jU4I5gy4":"Alongamento Posteriores Sentado","3Sb9JnwAr0o":"Alongamento Posteriores Sentado com Toalha","VSu2K_EwYBA":"Alongamento Quadríceps Ajoelhado","cnmKbSCB0F0":"Alongamento Quadríceps em Pé","nArn7WMCiyQ":"Alongamento Quadríceps no Caixote","GfM_VuVgSss":"Alongamento Quadríceps no Solo","XY8og45coYE":"Alongamento Rotadores de Quadril","-pjRCmkoLzY":"Alongamento Trapézio","eX5ljVITfF0":"Alongamento Trapézio Unilateral","T4KOPrmWYV8":"Alongamento Tríceps","Of6mNMoyxWs":"Isométrico Lombar","bg7FpuU4JSQ":"Mobilidade Flexor de Quadril","Q8qPBYVjk_8":"Mobilidade Ombros com Barra","JHEzkSZfGFE":"Mobilidade Torácica na Parede","qh7KaN8FRZk":"Mobilidade Tornozelo na Parede"};
+
+(function () {
+  var q = new URLSearchParams(location.search);
+
+  /* ---------- Configuração (URL sobrescreve CONFIG) ---------- */
+  var nomeAcad = (q.get('a') || CONFIG.nome || '').trim().slice(0, 60);
+  var logo     = (q.get('l') || CONFIG.logo || '').trim();
+  var cor      = (q.get('c') || CONFIG.cor || '').trim();
+  if (/^[0-9a-f]{3}$|^[0-9a-f]{6}$/i.test(cor)) cor = '#' + cor;
+  if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(cor)) cor = '#b6f23a';
+
+  /* Cor do texto sobre o destaque: escuro em cores claras, branco em cores escuras */
+  var hex = cor.slice(1);
+  if (hex.length === 3) hex = hex.replace(/./g, '$&$&');
+  var r = parseInt(hex.substr(0,2),16), g = parseInt(hex.substr(2,2),16), b = parseInt(hex.substr(4,2),16);
+  var lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+  var root = document.documentElement.style;
+  root.setProperty('--accent', cor);
+  root.setProperty('--on-accent', lum > 0.55 ? '#0b0c0e' : '#ffffff');
+  document.querySelector('meta[name=theme-color]').content = '#0b0c0e';
+
+  /* ---------- Marca ---------- */
+  var brand = document.getElementById('brand');
+  /* Nome na frente (esquerda) e logo logo depois */
+  if (nomeAcad) {
+    var s = document.createElement('span');
+    s.className = 'nome';
+    s.textContent = nomeAcad;
+    brand.appendChild(s);
+  }
+  if (/^(https?:\/\/|[\w][\w.\/-]*$)/i.test(logo) && logo.indexOf('..') < 0) {
+    var img = new Image();
+    img.alt = nomeAcad || 'Logo';
+    img.onerror = function () { img.remove(); };  /* logo quebrada some, o nome continua */
+    try { img.src = new URL(logo, location.href).href; } catch (e) {}
+    brand.appendChild(img);
+  }
+  if (nomeAcad) document.title = 'Execução dos exercícios · ' + nomeAcad;
+
+
+  /* ---------- Dados do link ----------
+     ?v=ID1,ID2...            ficha impressa: lista direta de vídeos do módulo
+     ?m=A:ID1,ID2.B:ID3...    QR do totem: todos os módulos, o aluno escolhe um */
+  var lista   = document.getElementById('lista');
+  var elTitulo = document.getElementById('titulo'), elSub = document.getElementById('sub');
+  var elVoltar = document.getElementById('voltar'), elCount = document.getElementById('count'), elTxt = document.getElementById('countTxt');
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var validos = function (arr) { return arr.map(function (s) { return s.trim(); }).filter(function (s) { return /^[\w-]{11}$/.test(s); }); };
+  var nomes = (q.get('n') || '').split('|');
+
+  var ficha = validos((q.get('v') || '').split(','));
+  var modulos = [];
+  (q.get('m') || '').split('.').forEach(function (p) {
+    var k = p.indexOf(':'); if (k < 1) return;
+    var letra = p.slice(0, k).trim().toUpperCase();
+    var ids = validos(p.slice(k + 1).split(','));
+    if (/^[A-Z0-9]{1,3}$/.test(letra) && ids.length) modulos.push({letra: letra, ids: ids});
+  });
+
+  function limpa() { lista.innerHTML = ''; window.scrollTo(0, 0); }
+  function contador(txt) { elTxt.textContent = txt; elCount.classList.remove('hide'); }
+
+  function telaVideos(ids) {
+    limpa();
+    ids.forEach(function (id, i) {
+      var nome = (nomes[i] || '').trim() || CATALOGO[id] || 'Exercício';
+      var card = document.createElement('section'); card.className = 'ex';
+      var head = document.createElement('div'); head.className = 'head';
+      var num = document.createElement('div'); num.className = 'num'; num.textContent = pad(i + 1);
+      var tt = document.createElement('div'); tt.className = 'tt';
+      var h = document.createElement('h2'); h.textContent = nome; tt.appendChild(h);
+      head.appendChild(num); head.appendChild(tt);
+      var box = document.createElement('div'); box.className = 'video';
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1';
+      f.title = nome; f.loading = 'lazy';
+      f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      box.appendChild(f);
+      card.appendChild(head); card.appendChild(box); lista.appendChild(card);
+    });
+    contador(pad(ids.length) + (ids.length === 1 ? ' exercício' : ' exercícios'));
+  }
+
+  function telaModulos() {
+    limpa();
+    elTitulo.textContent = 'Escolha o seu treino';
+    elSub.textContent = 'Toque no treino para ver as demonstrações.';
+    elVoltar.classList.add('hide');
+    modulos.forEach(function (m) {
+      var a = document.createElement('a'); a.className = 'mod'; a.href = '#' + m.letra;
+      a.innerHTML = '<div class="num"></div><div class="tt"><h2></h2><p></p></div>' +
+        '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+      a.querySelector('.num').textContent = m.letra;
+      a.querySelector('h2').textContent = 'Treino ' + m.letra;
+      a.querySelector('p').textContent = m.ids.length + (m.ids.length === 1 ? ' exercício' : ' exercícios');
+      lista.appendChild(a);
+    });
+    contador(pad(modulos.length) + (modulos.length === 1 ? ' treino' : ' treinos'));
+  }
+
+  function telaModulo(m, comVoltar) {
+    elTitulo.textContent = 'Treino ' + m.letra;
+    elSub.textContent = 'Assista às demonstrações antes de começar.';
+    elVoltar.classList.toggle('hide', !comVoltar);
+    telaVideos(m.ids);
+  }
+
+  function rota() {
+    var letra = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+    var m = modulos.filter(function (x) { return x.letra === letra; })[0];
+    if (modulos.length === 1) return telaModulo(modulos[0], false);
+    m ? telaModulo(m, true) : telaModulos();
+  }
+
+  if (modulos.length) {
+    window.addEventListener('hashchange', rota);
+    rota();
+  } else if (ficha.length) {
+    telaVideos(ficha);
+  } else {
+    lista.innerHTML = '<div class="msg"><strong>Nenhum vídeo encontrado</strong>Escaneie o QR Code da ficha novamente.</div>';
+  }
+})();
+</script>
+</body>
+</html>
